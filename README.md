@@ -21,8 +21,9 @@ I built a two tier AWS network that follows the principle of least privilege. I 
 
 ### Network architecture
 
-<img width="2800" height="2020" alt="image" src="https://github.com/user-attachments/assets/456c9cb8-8842-4672-8955-2a136101fe9c" />
+<img width="2800" height="2020" alt="vpc-architecture" src="https://github.com/user-attachments/assets/e05af9f0-21b1-4cb9-9bef-21fea1ece33e" />
 
+<br>
 
 - I created a VPC (`10.0.0.0/16`) and split it into a public subnet and a private subnet.
 - I attached an Internet Gateway to give the public subnet inbound and outbound internet access.
