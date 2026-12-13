@@ -1,7 +1,5 @@
 # Two-Tier AWS VPC with NAT Gateway and Bastion Host
 
-Custom AWS VPC with public and private subnets, a NAT Gateway for outbound-only internet access, and bastion host SSH access to the private instance.
-
 ## Project Overview
 
 This project deploys a two tier network on AWS that separates internet facing resources from private workloads.
