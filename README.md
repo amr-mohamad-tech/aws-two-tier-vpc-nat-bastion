@@ -48,9 +48,6 @@ I built a two tier AWS network that follows the principle of least privilege. I 
 - I confirmed bastion access by connecting from the public instance to the private instance over SSH.
 - I confirmed outbound access through the NAT Gateway by sending an HTTPS request (`curl -I https://google.com`) from the private instance.
 
-### Stretch goals
-- I used the public EC2 as a bastion host to reach the private instance ✅
-
 ### Future improvements
 - Enable CloudWatch monitoring and alarms on both EC2 instances.
 - Replace SSH bastion access with AWS Systems Manager Session Manager, so no inbound SSH ports are needed.
