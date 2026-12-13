@@ -1,6 +1,6 @@
 # Two-Tier AWS VPC with NAT Gateway and Bastion Host
 
-## Project Overview
+## Project Summary
 
 This project deploys a two tier network on AWS that separates internet facing resources from private workloads.
 
@@ -51,4 +51,46 @@ I built a two tier AWS network that follows the principle of least privilege. I 
 - Enable CloudWatch monitoring and alarms on both EC2 instances.
 - Replace SSH bastion access with AWS Systems Manager Session Manager, so no inbound SSH ports are needed.
 - Rebuild the whole setup as code with Terraform.
+
+## Step 1: Create the VPC
+- In the AWS console, I went to VPC and clicked Create VPC
+- I named it `vpc-project` and gave it the IPv4 CIDR block `10.0.0.0/16`
+
+<img width="1920" height="921" alt="image" src="https://github.com/user-attachments/assets/80b3a655-510f-4376-8545-26e56c6b3b85" />
+
+<img width="1920" height="920" alt="image" src="https://github.com/user-attachments/assets/d85cf91c-779e-4cf3-a9f3-07857b167b70" />
+
+## Step 2: Create the public and private subnets
+- I created a public subnet and a private subnet inside `vpc-project`
+- I created `PublicSubnet` with the CIDR `10.0.0.0/24` (256 IPs) and `Private Subnet` with `10.0.16.0/20` (4,096 IPs), both inside the VPC's `10.0.0.0/16` range
+- I placed both subnets in the same Availability Zone (`eu-north-1a`)
+
+<img width="958" height="926" alt="image" src="https://github.com/user-attachments/assets/adaa73f1-e9f1-4f7f-9ee6-0fae434c84ad" />
+
+<img width="957" height="692" alt="image" src="https://github.com/user-attachments/assets/68356085-12be-45fe-9ec5-92086f0edeb9" />
+
+<img width="1920" height="324" alt="image" src="https://github.com/user-attachments/assets/0d814230-491e-421e-9f43-e1291896a8d4" />
+
+## Step 3: Create and attach an Internet Gateway
+- I created an Internet Gateway named `<vpc-project-igw>`. A new Internet Gateway starts in the Detached state, because it isn't linked to any VPC yet
+- I selected Actions → Attach to VPC and chose `vpc-project`
+- The state changed to Attached, so the VPC now has a path to the internet
+
+<img width="937" height="401" alt="image" src="https://github.com/user-attachments/assets/a75475b7-b1cc-4c55-ac8f-5b6edb6af6f9" />
+
+<img width="957" height="376" alt="image" src="https://github.com/user-attachments/assets/07c0c09c-36db-4653-ba3d-21e5b420754e" />
+
+<img width="939" height="402" alt="image" src="https://github.com/user-attachments/assets/75b10b1f-4126-4e64-9d85-a915aa06e98b" />
+
+
+
+
+
+
+
+
+
+
+
+
 
