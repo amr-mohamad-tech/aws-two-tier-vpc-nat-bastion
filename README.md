@@ -25,6 +25,8 @@ I built a two tier AWS network that follows the principle of least privilege. I 
 
 <br>
 
+<br>
+
 - I created a VPC (`10.0.0.0/16`) and split it into a public subnet and a private subnet.
 - I attached an Internet Gateway to give the public subnet inbound and outbound internet access.
 - I deployed a NAT Gateway, backed by an Elastic IP, in the public subnet so the private subnet has outbound-only internet access.
