@@ -83,6 +83,30 @@ I built a two tier AWS network that follows the principle of least privilege. I 
 
 <img width="939" height="402" alt="image" src="https://github.com/user-attachments/assets/75b10b1f-4126-4e64-9d85-a915aa06e98b" />
 
+## Step 4: Allocate an Elastic IP
+- Under Elastic IPs, I allocated a new Elastic IP address for the NAT Gateway to use
+
+<img width="958" height="723" alt="image" src="https://github.com/user-attachments/assets/1d6b3bf4-6d4b-4a54-b62f-d52a7dae3ef4" />
+
+<img width="1920" height="621" alt="image" src="https://github.com/user-attachments/assets/b82b4058-883a-43c4-9a09-6bf3e101a9ff" />
+
+## Step 5: Create the NAT Gateway
+- I created a NAT Gateway named `natgw-public-subnet` in `PublicSubnet`, with Zonal availability mode and Public connectivity type
+- I assigned it the Elastic IP I allocated in the previous step
+- Once its state showed Available, the NAT Gateway was ready to give the private subnet outbound internet access
+
+<img width="959" height="967" alt="image" src="https://github.com/user-attachments/assets/f00a572d-f914-4e31-aa83-a200061bc4f4" />
+
+<img width="1920" height="566" alt="image" src="https://github.com/user-attachments/assets/4376c52f-0a4c-4073-ada5-b18c7a732cf6" />
+
+## Step 6: Configure the route tables
+- I created `PublicRouteTable` in `vpc-project`, added a route sending `0.0.0.0/0` to the Internet Gateway (`vpc-project-igw`), and associated it with `PublicSubnet`
+- I created `PrivateRouteTable`, added a route sending `0.0.0.0/0` to the NAT Gateway (`natgw-public-subnet`), and associated it with `PrivateSubnet`
+- I kept the default `local` route (`10.0.0.0/16`) in both tables, which lets my two subnets communicate inside the VPC
+
+<img width="1913" height="541" alt="image" src="https://github.com/user-attachments/assets/b95e6c84-190b-4792-b26c-a0f9c34bbdc4" />
+
+<img width="1920" height="539" alt="image" src="https://github.com/user-attachments/assets/286714c9-fcec-4fa3-b27a-80cb1bc06c12" />
 
 
 
