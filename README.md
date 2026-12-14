@@ -108,6 +108,15 @@ I built a two tier AWS network that follows the principle of least privilege. I 
 
 <img width="1920" height="539" alt="image" src="https://github.com/user-attachments/assets/286714c9-fcec-4fa3-b27a-80cb1bc06c12" />
 
+## Step 7: Launch the public EC2 instance
+- I went to EC2 and clicked Launch Instance
+- I named it `ec2-vpc-project-public`, chose Amazon Linux 2023, and created the key pair `ec2-vpc-project-public`
+- I placed it in `vpc-project` and the public subnet, with Auto-assign public IP enabled
+- I created the security group `ssh-http-sg`, which allows SSH (22) and HTTP (80) only from my IP (`/32`)
+
+<img width="816" height="505" alt="image" src="https://github.com/user-attachments/assets/552c04c9-8263-4381-8354-d1279a38c9f4" />
+
+<img width="1920" height="534" alt="image" src="https://github.com/user-attachments/assets/41df2018-cb76-4b48-9e9e-b42642c0a908" />
 
 
 
