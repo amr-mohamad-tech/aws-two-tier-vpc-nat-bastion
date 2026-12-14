@@ -150,7 +150,7 @@ From my laptop, I ran:
 
 From the public EC2, I then ran:
 
-    `ssh ec2-user@<private-IP>`
+    ssh ec2-user@<private-IP>
 
 I didn't use a key file in this command. The public EC2 used the forwarded agent to authenticate with the private key on my laptop, and my prompt changed to `ec2-user@ip-10-0-22-245`, which confirmed I was on the private instance.
 
