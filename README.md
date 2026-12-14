@@ -154,7 +154,7 @@ From the public EC2, I then ran:
 
 I didn't use a key file in this command. The public EC2 used the forwarded agent to authenticate with the private key on my laptop, and my prompt changed to `ec2-user@ip-10-0-22-245`, which confirmed I was on the private instance.
 
-The private key was never copied onto the public EC2. If the public instance were ever compromised, the attacker couldn't take the private instance's key from its disk.
+The private key was never copied onto the public EC2. If the public instance were ever compromised, there would be no key file stored on it for an attacker to steal.
 
 
 
