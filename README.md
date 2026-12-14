@@ -2,38 +2,24 @@
 
 ## Project Summary
 
-This project deploys a two tier network on AWS that separates internet facing resources from private workloads.
+In this project, I designed and deployed a two-tier network on AWS that separates internet-facing resources from private workloads. I built a custom VPC with a public and a private subnet, gave the private subnet outbound-only internet access through a NAT Gateway, and secured access with tightly scoped security groups and a bastion host. I documented every stage below, from creating the VPC to testing connectivity.
 
-The VPC `(10.0.0.0/16)` is split into a public subnet and a private subnet, and each has its own route table.
-
-- **Public route table:** I set it to send all internet-bound traffic (`0.0.0.0/0`) to the Internet Gateway, giving my public EC2 a path to and from the internet. I then used its security group to restrict inbound access to my IP only.
-- **Private route table:** I set it to send all internet-bound traffic (`0.0.0.0/0`) to the NAT Gateway in the public subnet. I relied on the NAT Gateway to forward that traffic out through the Internet Gateway and return only the replies, so my private EC2 can make outbound connections while I keep all inbound connections from the internet blocked.
-Both route tables also have the default local route `(10.0.0.0/16)`, which lets the two subnets reach each other inside the VPC. This is how the public instance can SSH into the private one.
-
-The public EC2 instance accepts SSH and HTTP only from my own public IP address (a `/32` rule), so no other address on the internet can connect to it. The private EC2 instance has no public IP and accepts SSH only from the public instances security group, so the public instance acts as a bastion host.
-
-The public and private EC2 instances each use a separate key pair. I used SSH agent forwarding so the private instances key stays on my laptop and is never copied onto the internet-facing public instance.
-
-## What I Built
-
-I built a two tier AWS network that follows the principle of least privilege. I kept public facing resources isolated from private workloads, and I separated outbound internet access from inbound reachability.
-
-### Network architecture
+## Architecture
 
 <img width="2800" height="2020" alt="vpc-architecture" src="https://github.com/user-attachments/assets/e05af9f0-21b1-4cb9-9bef-21fea1ece33e" />
 
-<br>
-
-<br>
+## What I Built
+### Network 
 
 - I created a VPC (`10.0.0.0/16`) and split it into a public subnet and a private subnet.
 - I attached an Internet Gateway to give the public subnet inbound and outbound internet access.
 - I deployed a NAT Gateway, backed by an Elastic IP, in the public subnet so the private subnet has outbound-only internet access.
 
 ### Routing
-- I set the public route table's default route (`0.0.0.0/0`) to the Internet Gateway.
-- I set the private route table's default route (`0.0.0.0/0`) to the NAT Gateway, so the private subnet has no direct path from the internet.
-
+- **Public route table:** I routed `0.0.0.0/0` to the Internet Gateway, so my public EC2 can send and receive internet traffic.
+- **Private route table:** I routed `0.0.0.0/0` to the NAT Gateway, so my private EC2 can reach the internet without being reachable from it.
+- **Local route:** I kept the default `10.0.0.0/16` route in both, so my public EC2 can reach the private one over SSH.
+  
 ### Compute
 - I launched a public EC2 instance with a public IPv4 address, which I also used as the bastion host.
 - I launched a private EC2 instance with no public IP, so it's reachable only from inside the VPC.
@@ -47,10 +33,6 @@ I built a two tier AWS network that follows the principle of least privilege. I 
 - I confirmed bastion access by connecting from the public instance to the private instance over SSH.
 - I confirmed outbound access through the NAT Gateway by sending an HTTPS request (`curl -I https://google.com`) from the private instance.
 
-### Future improvements
-- Enable CloudWatch monitoring and alarms on both EC2 instances.
-- Replace SSH bastion access with AWS Systems Manager Session Manager, so no inbound SSH ports are needed.
-- Rebuild the whole setup as code with Terraform.
 
 ## Step 1: Create the VPC
 - In the AWS console, I went to VPC and clicked Create VPC
@@ -69,10 +51,10 @@ I built a two tier AWS network that follows the principle of least privilege. I 
 
 <img width="957" height="692" alt="image" src="https://github.com/user-attachments/assets/68356085-12be-45fe-9ec5-92086f0edeb9" />
 
-<img width="1920" height="324" alt="image" src="https://github.com/user-attachments/assets/0d814230-491e-421e-9f43-e1291896a8d4" />
+<img width="1914" height="359" alt="image" src="https://github.com/user-attachments/assets/6a3d22cb-beab-4ba7-a3ad-8fcbf95af38c" />
 
 ## Step 3: Create and attach an Internet Gateway
-- I created an Internet Gateway named `<vpc-project-igw>`. A new Internet Gateway starts in the Detached state, because it isn't linked to any VPC yet
+- I created the Internet Gateway `vpc-project-igw`, which started in the Detached state because it wasn't linked to any VPC yet
 - I selected Actions → Attach to VPC and chose `vpc-project`
 - The state changed to Attached, so the VPC now has a path to the internet
 
@@ -101,7 +83,7 @@ I built a two tier AWS network that follows the principle of least privilege. I 
 ## Step 6: Configure the route tables
 - I created `PublicRouteTable` in `vpc-project`, added a route sending `0.0.0.0/0` to the Internet Gateway (`vpc-project-igw`), and associated it with `PublicSubnet`
 - I created `PrivateRouteTable`, added a route sending `0.0.0.0/0` to the NAT Gateway (`natgw-public-subnet`), and associated it with `PrivateSubnet`
-- I kept the default `local` route (`10.0.0.0/16`) in both tables, which lets my two subnets communicate inside the VPC
+- Both tables include the default `local` route (`10.0.0.0/16`), which AWS adds automatically. It lets my two subnets route traffic to each other inside the VPC, while my security groups control which traffic is actually allowed.
 
 <img width="1913" height="541" alt="image" src="https://github.com/user-attachments/assets/b95e6c84-190b-4792-b26c-a0f9c34bbdc4" />
 
@@ -161,8 +143,17 @@ The private key was never copied onto the public EC2. If the public instance wer
 
 <img width="1919" height="445" alt="image" src="https://github.com/user-attachments/assets/6a9f7d07-d56e-4689-a351-bd7edb4c0d0e" />
 
+## Design Decisions
+- **Security group referencing over CIDR rules:** I allowed SSH into the private EC2 from the bastion's security group rather than its IP address. AWS matches the rule against any instance with that security group attached, so access keeps working even if the bastion is replaced or its IP changes.
+- **Agent forwarding over key copying:** I never copied the private instance's `.pem` key onto the bastion, so the key can't be stolen from it. Agent forwarding still exposes my agent while a session is open, so for production I'd use `ssh -J` (ProxyJump) or Session Manager instead.
+- **Outbound access only for the private tier:** I routed the private subnet through a NAT Gateway, so the private EC2 can pull updates without ever being reachable from the internet.
+- **Single AZ NAT Gateway:** I deployed one zonal NAT Gateway to keep costs down for this build. In production, I'd deploy one per Availability Zone for resilience.
+- **Cost awareness:** After validating the setup, I deleted the NAT Gateway, released the Elastic IP and terminated both EC2 instances. The NAT Gateway, public IPv4 addresses, running instances and their EBS volumes all bill whether or not they're in use.
 
-
+## Future Improvements
+- I'd enable CloudWatch monitoring and alarms on both EC2 instances
+- I'd replace SSH bastion access with AWS Systems Manager Session Manager, removing the need for any inbound SSH ports
+- I'd define the entire setup as code with Terraform, so it's repeatable and version-controlled
 
 
 
