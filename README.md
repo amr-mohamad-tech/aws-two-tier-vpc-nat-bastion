@@ -118,6 +118,43 @@ I built a two tier AWS network that follows the principle of least privilege. I 
 
 <img width="1920" height="534" alt="image" src="https://github.com/user-attachments/assets/41df2018-cb76-4b48-9e9e-b42642c0a908" />
 
+## Step 8: Launch the private EC2 instance
+- I launched a second instance named `ec2-vpc-project-private` on Amazon Linux 2023, with its own key pair `ec2-vpc-project-private`
+- I placed it in `vpc-project` and `PrivateSubnet`, with Auto-assign public IP disabled, so it can't be reached directly from the internet
+- I created the security group `private-ec2-sg` with one inbound rule: SSH (22) allowed only from `ssh-http-sg`, the public EC2's security group
+- I used a security group reference instead of an IP range, so only instances in `ssh-http-sg` can connect, even if their IPs change
+
+<img width="945" height="966" alt="image" src="https://github.com/user-attachments/assets/33e98ed0-ffa6-4eb5-951f-1be0f2874278" />
+
+## Step 9: SSH into the private EC2 through the bastion host
+- From my laptop, I started ssh-agent, loaded the private key, and connected to the public EC2 with agent forwarding (`ssh -A`)
+- From the public EC2, I connected to the private EC2 over SSH using its private IP
+
+<img width="1000" height="943" alt="image" src="https://github.com/user-attachments/assets/dfd7a248-c01b-4d0f-8313-d3b3a5b8f8f6" />
+
+### Accessing the private EC2 using SSH agent forwarding
+
+My private EC2 has no public IP, so it can't be reached from the internet. To connect to it, I used the public EC2 as a bastion host. Each instance has its own key pair, and I didn't want to copy the private instance's key onto the internet-facing public instance. To avoid that, I used SSH agent forwarding.
+
+From my laptop, I ran:
+
+    eval $(ssh-agent)
+    ssh-add ec2-vpc-project-private.pem
+    ssh-add -l
+    ssh -A -i ec2-vpc-project-public.pem ec2-user@<public-IP>
+
+- `eval $(ssh-agent)` started the SSH agent on my laptop (`Agent pid 137064`). The agent holds my keys in memory, and without it, `ssh-add` has nowhere to load the key.
+- `ssh-add` loaded the private instance's key into the agent (`Identity added: ec2-vpc-project-private.pem`).
+- `ssh-add -l` confirmed the key was loaded by listing its RSA fingerprint.
+- `ssh -A` logged me into the public EC2 (`ip-10-0-0-46`) with the public instance's key. The `-A` flag turns on agent forwarding, so the public EC2 can use the keys held on my laptop without storing them.
+
+From the public EC2, I then ran:
+
+    `ssh ec2-user@<private-IP>`
+
+I didn't use a key file in this command. The public EC2 used the forwarded agent to authenticate with the private key on my laptop, and my prompt changed to `ec2-user@ip-10-0-22-245`, which confirmed I was on the private instance.
+
+The private key was never copied onto the public EC2. If the public instance were ever compromised, the attacker couldn't take the private instance's key from its disk.
 
 
 
