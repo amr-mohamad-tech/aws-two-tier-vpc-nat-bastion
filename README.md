@@ -156,6 +156,11 @@ I didn't use a key file in this command. The public EC2 used the forwarded agent
 
 The private key was never copied onto the public EC2. If the public instance were ever compromised, there would be no key file stored on it for an attacker to steal.
 
+## Step 10: Test outbound internet access through the NAT Gateway
+- On the private EC2, I ran `curl -I https://google.com` and received an `HTTP/2 301` response
+- The private instance has no public IP, so the request could only have reached the internet through the NAT Gateway. This confirmed outbound access works while the instance stays unreachable from the internet
+
+<img width="1919" height="445" alt="image" src="https://github.com/user-attachments/assets/6a9f7d07-d56e-4689-a351-bd7edb4c0d0e" />
 
 
 
